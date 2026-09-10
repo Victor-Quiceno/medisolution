@@ -15,6 +15,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Optional;
 
 /**
@@ -37,6 +39,7 @@ public class PacienteService {
     /**
      * Obtiene una lista paginada de pacientes filtrada dinámicamente.
      */
+    @Transactional (readOnly = true)
     public Page<PacienteDTO> listar (Estado estado, String numeroDocumento, String email, String nombre, String apellido, Pageable pageable){
         Specification<PacienteEntity> spec = Specification
                 .where(PacienteSpecifications.conEstado(estado))
@@ -48,6 +51,7 @@ public class PacienteService {
         return pacienteRepository.findAll(spec, pageable).map(PacienteMapper::toDTO);
     }
 
+    @Transactional (readOnly = true)
     public PacienteDTO listarPorId (Long id){
         PacienteEntity pacienteEncontrado = pacienteRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Error: El paciente que intenta encontrar con el id ingresado, no existe."));
@@ -55,6 +59,7 @@ public class PacienteService {
         return PacienteMapper.toDTO(pacienteEncontrado);
     }
 
+    @Transactional
     public PacienteDTO guardarPaciente(PacienteDTO dto) {
 
         dto.setId(null);
@@ -81,6 +86,7 @@ public class PacienteService {
         return PacienteMapper.toDTO(pacienteGuardado);
     }
 
+    @Transactional
     public PacienteDTO actualizarPaciente(PacienteDTO dto) {
 
 // 1. Buscamos al paciente original que se quiere actualizar
@@ -135,6 +141,7 @@ public class PacienteService {
 
     }
 
+    @Transactional
     public boolean eliminar (Long id){
         PacienteEntity paciente = pacienteRepository.findById(id).orElseThrow(
                 () ->  new ResourceNotFoundException("Error: Paciente no encontrado"));

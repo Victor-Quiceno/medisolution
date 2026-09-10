@@ -71,4 +71,8 @@ public class MedicoEntity {
     @Enumerated(EnumType.STRING)
     private Estado estado;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
 }

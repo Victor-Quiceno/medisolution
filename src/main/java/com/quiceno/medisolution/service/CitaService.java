@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -45,6 +46,7 @@ public class CitaService {
      * Obtiene una lista de citas filtrada dinámicamente por múltiples criterios y
      * rangos de fechas.
      */
+    @Transactional(readOnly = true)
     public Page<CitaDTO> listarCitasDinamico(EstadoCita estado, String documentoPaciente, String tarjetaMedico,
             LocalDateTime desde, LocalDateTime hasta, String palabraMotivo, Pageable pageable) {
 
@@ -62,12 +64,14 @@ public class CitaService {
         return citaRepository.findAll(spec, pageable).map(CitaMapper::toDTO);
     }
 
+    @Transactional(readOnly = true)
     public CitaDTO listarPorId(Long id) {
         CitaEntity citaEncontrada = citaRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Error: La cita que intenta encontrar no existe."));
         return CitaMapper.toDTO(citaEncontrada);
     }
 
+    @Transactional
     public CitaDTO guardar(CitaDTO dto) {
 
         if (dto.getId() != null) {
@@ -127,6 +131,7 @@ public class CitaService {
         return CitaMapper.toDTO(citaGuardada);
     }
 
+    @Transactional
     public CitaDTO actualizar(CitaDTO dto) {
 
         // 1. Buscamos la cita original
@@ -182,6 +187,7 @@ public class CitaService {
         return CitaMapper.toDTO(citaActualizada);
     }
 
+    @Transactional
     public boolean eliminar(Long id) {
 
         CitaEntity citaEliminar = citaRepository.findById(id).orElseThrow(

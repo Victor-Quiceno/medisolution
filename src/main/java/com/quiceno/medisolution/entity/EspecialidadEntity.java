@@ -28,4 +28,8 @@ public class EspecialidadEntity {
     @Column(name = "estado", nullable = false)
     @Enumerated(EnumType.STRING)
     private Estado estado;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
 }

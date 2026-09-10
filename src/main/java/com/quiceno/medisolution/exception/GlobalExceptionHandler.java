@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -92,5 +93,20 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    // 4. Atrapamos el error de Concurrencia (Optimistic Locking)
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorDetallesDTO> manejarOptimisticLockException(
+            ObjectOptimisticLockingFailureException exception, WebRequest webRequest) {
+
+        ErrorDetallesDTO error = new ErrorDetallesDTO(
+                LocalDateTime.now(),
+                "Conflicto de concurrencia: El registro fue modificado por otro usuario mientras intentabas actualizarlo. Por favor, recarga los datos y vuelve a intentarlo.",
+                webRequest.getDescription(false),
+                HttpStatus.CONFLICT.value()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }

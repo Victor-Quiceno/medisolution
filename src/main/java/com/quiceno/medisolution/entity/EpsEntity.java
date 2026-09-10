@@ -37,4 +37,8 @@ public class EpsEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false)
     private EstadoEps estado;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
 }

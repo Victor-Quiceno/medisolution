@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -48,6 +49,16 @@ public class EspecialidadService {
         }
     }
 
+
+    @Transactional(readOnly = true)
+    public EspecialidadDTO buscarPorNombre(String nombre) {
+        EspecialidadEntity encontrado = especialidadRepository.findByNombre(nombre).orElseThrow(
+                () -> new ResourceNotFoundException("No se ha encontrado la especialidad ingresada"));
+
+        return EspecialidadMapper.toDTO(encontrado);
+    }
+
+    @Transactional
     public EspecialidadDTO guardar(EspecialidadDTO dto) {
 
         dto.setId(null);
@@ -66,6 +77,7 @@ public class EspecialidadService {
 
     }
 
+    @Transactional
     public EspecialidadDTO actualizar(EspecialidadDTO dto) {
 
         // Validar si la especialidad a actualizar existe o no
@@ -86,6 +98,7 @@ public class EspecialidadService {
         return EspecialidadMapper.toDTO(guardada);
     }
 
+    @Transactional
     public boolean eliminar(Long id) {
         EspecialidadEntity encontrada = especialidadRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("La especialidad con el id " + id + " no existe en el sistema."));

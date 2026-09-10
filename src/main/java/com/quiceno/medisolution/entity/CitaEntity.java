@@ -43,4 +43,8 @@ public class CitaEntity {
     @Enumerated(EnumType.STRING)
     private EstadoCita estado;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
 }

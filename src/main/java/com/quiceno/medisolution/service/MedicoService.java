@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.Set;
@@ -38,6 +39,7 @@ public class MedicoService {
     /**
      * Obtiene una lista paginada de médicos filtrada dinámicamente.
      */
+    @Transactional(readOnly = true)
     public Page<MedicoDTO> listarDinamico(Estado estado, String numeroDocumento, String tarjetaProfesional,
             String email, String nombre, String apellido, Areas area, Pageable pageable) {
         Specification<MedicoEntity> spec = Specification
@@ -51,6 +53,7 @@ public class MedicoService {
         return medicoRepository.findAll(spec, pageable).map(MedicoMapper::toDTO);
     }
 
+    @Transactional(readOnly = true)
     public MedicoDTO listarPorId(Long id) {
         MedicoEntity encontrado = medicoRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("No se encontró el médico con id: " + id));
@@ -58,6 +61,7 @@ public class MedicoService {
         return MedicoMapper.toDTO(encontrado);
     }
 
+    @Transactional(readOnly = true)
     public MedicoDTO listarPorNumeroDocumento(String numero) {
         Specification<MedicoEntity> spec = Specification.where(MedicoSpecifications.conNumeroDocumento(numero));
         MedicoEntity encontrado = medicoRepository.findOne(spec).orElseThrow(
@@ -66,6 +70,7 @@ public class MedicoService {
         return MedicoMapper.toDTO(encontrado);
     }
 
+    @Transactional
     public MedicoDTO guardar(MedicoDTO dto) {
 
         dto.setId(null);
@@ -98,6 +103,7 @@ public class MedicoService {
         return MedicoMapper.toDTO(medicoGuardado);
     }
 
+    @Transactional
     public MedicoDTO actualizar(MedicoDTO dto) {
 
         // 1. Buscamos SIEMPRE por el ID interno de la BD, es el único dato en el que
@@ -161,6 +167,7 @@ public class MedicoService {
         return MedicoMapper.toDTO(medicoActualizado);
     }
 
+    @Transactional
     public boolean eliminar(Long id) {
         MedicoEntity medicoEliminar = medicoRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Error: El médico a eliminar no existe"));

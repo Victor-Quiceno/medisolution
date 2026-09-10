@@ -59,4 +59,8 @@ public class PacienteEntity {
     @Column(name = "estado", nullable = false)
     private Estado estado;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
 }
